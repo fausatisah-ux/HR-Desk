@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PeopleDesk — HR Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Epilogue:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --cream:#faf7f2;--cream2:#f3ede3;--cream3:#e4dace;
+  --ink:#1c1a17;--ink2:#4a4640;--ink3:#8c8880;
+  --rust:#b84c2b;--rust-l:#f5ede9;--rust-m:#d4714f;
+  --forest:#2d5a3d;--forest-l:#e8f0eb;
+  --gold:#c4922a;--gold-l:#faf3e0;
+  --blue:#2563eb;--blue-l:#eff6ff;
+  --purple:#7c3aed;--purple-l:#f5f3ff;
+  --sh:0 1px 3px rgba(28,26,23,.08);
+  --sh2:0 4px 16px rgba(28,26,23,.10);
+  --sb:#1c1a17;--hb:#fff;--ma:#faf7f2;--bb:#fff;--bbd:#e4dace;--ib:#faf7f2;
+}
+[data-theme=dark]{
+  --cream:#161412;--cream2:#1e1c19;--cream3:#2a2722;
+  --ink:#e8e4df;--ink2:#b0aa9e;--ink3:#6b665e;
+  --rust-l:#2a1a13;--forest-l:#0f1f15;--gold-l:#1f190a;--blue-l:#0c1829;--purple-l:#1a1129;
+  --sb:#0e0d0c;--hb:#1a1815;--ma:#161412;--bb:#1e1c19;--bbd:#2a2722;--ib:#1e1c19;
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Epilogue',sans-serif;background:var(--cream);color:var(--ink);display:flex;height:100vh;transition:background .3s,color .3s;}
+
+/* SIDEBAR */
+.sidebar{width:255px;flex-shrink:0;background:var(--sb);display:flex;flex-direction:column;overflow:hidden;position:relative;transition:transform .3s;}
+.sidebar::before{content:'';position:absolute;top:-80px;right:-80px;width:200px;height:200px;border-radius:50%;background:var(--rust);opacity:.07;pointer-events:none;}
+.sb-top{padding:1.2rem 1.1rem .85rem;border-bottom:1px solid rgba(255,255,255,.06);position:relative;z-index:1;}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:.2rem;}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:var(--rust);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.brand-name{font-family:'Playfair Display',serif;font-size:1rem;color:#fff;font-weight:600;}
+.brand-tag{font-size:9px;color:rgba(255,255,255,.28);letter-spacing:.08em;text-transform:uppercase;padding-left:44px;}
+.nav-sec{padding:.75rem .7rem .4rem;position:relative;z-index:1;overflow-y:auto;flex:1;}
+.nav-sec::-webkit-scrollbar{width:3px;}
+.nav-sec::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px;}
+.nav-lbl{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.2);margin-bottom:.3rem;padding:0 .2rem;}
+.nav-item{display:flex;align-items:center;gap:9px;width:100%;padding:.46rem .6rem;border-radius:7px;border:none;background:transparent;color:rgba(255,255,255,.46);font-family:'Epilogue',sans-serif;font-size:12.5px;cursor:pointer;text-align:left;transition:all .18s;margin-bottom:1px;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85);}
+.nav-item.active{background:var(--rust);color:#fff;}
+.nav-icon{font-size:13px;width:17px;text-align:center;flex-shrink:0;}
+.sb-foot{padding:.75rem 1rem;border-top:1px solid rgba(255,255,255,.06);position:relative;z-index:1;}
+.agent-row{display:flex;align-items:center;gap:9px;margin-bottom:.5rem;}
+.agent-ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--rust-m),var(--gold));display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;position:relative;}
+.agent-dot{position:absolute;bottom:0;right:0;width:8px;height:8px;border-radius:50%;background:#4ade80;border:2px solid var(--sb);}
+.an{font-size:11.5px;font-weight:500;color:rgba(255,255,255,.75);}
+.ar{font-size:9.5px;color:rgba(255,255,255,.28);}
+.sb-btns{display:flex;flex-direction:column;gap:3px;}
+.sab{width:100%;padding:.35rem .6rem;border-radius:6px;border:1px solid rgba(255,255,255,.09);background:transparent;color:rgba(255,255,255,.42);font-family:'Epilogue',sans-serif;font-size:10.5px;cursor:pointer;transition:all .15s;text-align:left;display:flex;align-items:center;gap:5px;}
+.sab:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);}
+.sab.hl{border-color:rgba(184,76,43,.45);color:rgba(212,113,79,.85);}
+.sab.hl:hover{background:rgba(184,76,43,.15);color:var(--rust-m);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.chat-header{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.3rem;background:var(--hb);border-bottom:1px solid var(--cream3);flex-shrink:0;box-shadow:var(--sh);transition:background .3s;}
+.hdr-left{display:flex;align-items:center;gap:10px;}
+.menu-btn{display:none;background:none;border:none;color:var(--ink2);cursor:pointer;font-size:20px;padding:.2rem .3rem;border-radius:6px;}
+.hdr-ava{width:32px;height:32px;border-radius:50%;background:var(--rust);display:flex;align-items:center;justify-content:center;font-size:15px;position:relative;}
+.online-ring{position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:#4ade80;border:2px solid var(--hb);animation:glow 2.5s ease-in-out infinite;}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.4);}50%{box-shadow:0 0 0 4px rgba(74,222,128,0);}}
+.hdr-title{font-size:13.5px;font-weight:600;color:var(--ink);}
+.hdr-sub{font-size:10.5px;color:var(--ink3);margin-top:1px;}
+.hdr-actions{display:flex;gap:5px;align-items:center;}
+.hdr-btn{padding:.32rem .75rem;border-radius:6px;border:1px solid var(--cream3);background:transparent;color:var(--ink2);font-family:'Epilogue',sans-serif;font-size:11px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:4px;}
+.hdr-btn:hover{background:var(--cream2);}
+.hdr-btn.danger:hover{background:var(--rust-l);color:var(--rust);border-color:var(--rust-m);}
+.theme-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--cream3);background:transparent;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--ink2);transition:all .15s;}
+.theme-btn:hover{background:var(--cream2);}
+
+/* ANNOUNCE BANNER */
+.ann-bar{background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;padding:.5rem 1.3rem;font-size:12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:1rem;cursor:pointer;}
+.ann-bar.hidden{display:none;}
+.ann-bar .close-ann{background:rgba(255,255,255,.2);border:none;color:#fff;width:18px;height:18px;border-radius:4px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* CHAT SEARCH */
+.chat-search-wrap{padding:.4rem 1.3rem .1rem;background:var(--ma);flex-shrink:0;}
+.chat-search{width:100%;padding:.35rem .8rem;border-radius:20px;border:1px solid var(--cream3);background:var(--bb);font-family:'Epilogue',sans-serif;font-size:12px;color:var(--ink);outline:none;transition:border-color .2s;}
+.chat-search:focus{border-color:var(--rust-m);}
+.chat-search-wrap.hidden{display:none;}
+
+/* MESSAGES */
+.msgs-wrap{flex:1;overflow-y:auto;padding:1.3rem;display:flex;flex-direction:column;gap:1rem;background:var(--ma);transition:background .3s;}
+.msgs-wrap::-webkit-scrollbar{width:4px;}
+.msgs-wrap::-webkit-scrollbar-thumb{background:var(--cream3);border-radius:4px;}
+.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;padding:1rem 0 0;animation:fadeUp .5s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.w-badge{display:inline-flex;align-items:center;gap:5px;background:var(--rust-l);color:var(--rust);font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:4px 11px;border-radius:20px;margin-bottom:.85rem;}
+.welcome h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:400;color:var(--ink);line-height:1.25;max-width:380px;margin-bottom:.55rem;}
+.welcome h2 em{font-style:italic;color:var(--rust);}
+.welcome p{font-size:12.5px;color:var(--ink3);max-width:350px;line-height:1.75;margin-bottom:1.2rem;}
+.sug-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;max-width:510px;}
+.sug-card{background:var(--bb);border:1px solid var(--bbd);border-radius:10px;padding:.65rem .8rem;text-align:left;cursor:pointer;transition:all .2s;font-family:'Epilogue',sans-serif;}
+.sug-card:hover{border-color:var(--rust-m);background:var(--rust-l);transform:translateY(-1px);box-shadow:var(--sh);}
+.sug-icon{font-size:.9rem;margin-bottom:.2rem;display:block;}
+.sug-text{font-size:11.5px;font-weight:500;color:var(--ink2);}
+.sug-sub{font-size:10px;color:var(--ink3);margin-top:1px;}
+.date-div{display:flex;align-items:center;gap:8px;animation:fadeUp .3s ease;}
+.date-div::before,.date-div::after{content:'';flex:1;height:1px;background:var(--cream3);}
+.date-div span{font-size:10px;color:var(--ink3);white-space:nowrap;}
+.msg-row{display:flex;gap:8px;align-items:flex-end;animation:fadeUp .3s ease;}
+.msg-row.ur{flex-direction:row-reverse;}
+.msg-ava{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;margin-bottom:15px;}
+.msg-ava.ba{background:var(--rust);}
+.msg-ava.ua{background:var(--ink);color:var(--cream);font-size:10px;font-weight:700;}
+.msg-body{max-width:70%;display:flex;flex-direction:column;}
+.ur .msg-body{align-items:flex-end;}
+.bubble{padding:.65rem .95rem;border-radius:14px;font-size:13px;line-height:1.75;color:var(--ink);}
+.bubble.bb{background:var(--bb);border:1px solid var(--bbd);border-bottom-left-radius:4px;box-shadow:var(--sh);}
+.bubble.ub{background:var(--rust);color:#fff;border-bottom-right-radius:4px;}
+.bubble p+p{margin-top:.4rem;}
+.bubble ul,.bubble ol{padding-left:1.2rem;margin:.35rem 0;}
+.bubble li{margin-bottom:2px;}
+.bubble strong{font-weight:600;}
+.bubble.bb strong{color:var(--rust);}
+.bubble h4{font-size:12.5px;font-weight:600;margin:.4rem 0 .2rem;color:var(--ink);}
+.msg-time{font-size:9.5px;color:var(--ink3);margin-top:3px;padding:0 2px;}
+.typing-bub{display:flex;gap:5px;align-items:center;padding:.65rem .95rem;}
+.td{width:6px;height:6px;border-radius:50%;background:var(--cream3);animation:td 1.3s infinite;}
+.td:nth-child(2){animation-delay:.2s;}.td:nth-child(3){animation-delay:.4s;}
+@keyframes td{0%,60%,100%{transform:translateY(0);background:var(--cream3);}30%{transform:translateY(-5px);background:var(--rust-m);}}
+.name-prompt{background:var(--gold-l);border:1px solid #e8d5a0;border-radius:12px;padding:.9rem 1.1rem;margin-bottom:.5rem;max-width:400px;animation:fadeUp .4s ease;}
+.name-prompt p{font-size:12.5px;color:var(--ink2);margin-bottom:.55rem;line-height:1.6;}
+.name-input-row{display:flex;gap:7px;}
+.name-input{flex:1;border:1px solid var(--cream3);border-radius:7px;padding:.42rem .7rem;font-family:'Epilogue',sans-serif;font-size:12.5px;color:var(--ink);background:var(--bb);outline:none;}
+.name-input:focus{border-color:var(--gold);}
+.name-submit{padding:.42rem .9rem;background:var(--gold);color:#fff;border:none;border-radius:7px;font-size:12px;font-family:'Epilogue',sans-serif;cursor:pointer;font-weight:500;}
+
+/* INPUT */
+.input-zone{padding:.75rem 1.3rem .9rem;background:var(--hb);border-top:1px solid var(--cream3);flex-shrink:0;transition:background .3s;}
+.quick-actions{display:flex;gap:5px;margin-bottom:.5rem;flex-wrap:wrap;}
+.qa-btn{padding:.28rem .7rem;border-radius:14px;border:1px solid var(--cream3);background:var(--ib);font-family:'Epilogue',sans-serif;font-size:11px;color:var(--ink2);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.qa-btn:hover{background:var(--rust-l);border-color:var(--rust-m);color:var(--rust);}
+.input-box{display:flex;align-items:flex-end;gap:8px;background:var(--ib);border:1.5px solid var(--cream3);border-radius:12px;padding:.42rem .42rem .42rem .9rem;transition:border-color .2s;}
+.input-box:focus-within{border-color:var(--rust-m);background:var(--bb);}
+#chat-input{flex:1;background:transparent;border:none;outline:none;font-family:'Epilogue',sans-serif;font-size:13px;color:var(--ink);resize:none;max-height:110px;line-height:1.65;padding:3px 0;}
+#chat-input::placeholder{color:var(--ink3);}
+.send-btn{width:33px;height:33px;border-radius:8px;background:var(--rust);border:none;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .16s;}
+.send-btn:hover:not(:disabled){background:var(--rust-m);transform:scale(1.06);}
+.send-btn:disabled{background:var(--cream3);color:var(--ink3);cursor:not-allowed;transform:none;}
+.input-foot{display:flex;justify-content:space-between;margin-top:.35rem;padding:0 2px;}
+.input-hint{font-size:10px;color:var(--ink3);}
+
+/* PANELS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:flex-start;justify-content:flex-end;}
+.overlay.open{display:flex;}
+.panel{width:680px;height:100vh;background:var(--bb);display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.18);overflow:hidden;transition:background .3s;}
+.panel.wide{width:780px;}
+.p-head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;background:var(--sb);color:#fff;flex-shrink:0;}
+.p-title{font-family:'Playfair Display',serif;font-size:1rem;color:#fff;}
+.p-sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:2px;}
+.p-close{background:rgba(255,255,255,.1);border:none;color:#fff;width:27px;height:27px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.p-close:hover{background:rgba(255,255,255,.2);}
+.p-tabs{display:flex;border-bottom:1px solid var(--cream3);flex-shrink:0;background:var(--cream2);overflow-x:auto;}
+.p-tab{padding:.55rem .9rem;font-size:11.5px;font-weight:500;color:var(--ink3);border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;font-family:'Epilogue',sans-serif;transition:all .15s;white-space:nowrap;}
+.p-tab:hover{color:var(--ink);}
+.p-tab.active{color:var(--rust);border-bottom-color:var(--rust);}
+.p-body{flex:1;overflow-y:auto;padding:1rem 1.3rem;}
+.p-body::-webkit-scrollbar{width:4px;}
+.p-body::-webkit-scrollbar-thumb{background:var(--cream3);border-radius:4px;}
+
+/* PIN */
+.pin-row{display:flex;gap:8px;justify-content:center;margin-bottom:.65rem;}
+.pin-digit{width:44px;height:52px;border:1.5px solid var(--cream3);border-radius:9px;font-size:1.3rem;text-align:center;font-family:'Epilogue',sans-serif;color:var(--ink);background:var(--bb);outline:none;transition:border-color .2s;}
+.pin-digit:focus{border-color:var(--rust);}
+.pin-error{font-size:11.5px;color:var(--rust);margin-top:.3rem;display:none;text-align:center;}
+.pin-hint{font-size:10.5px;color:var(--ink3);margin-top:.4rem;text-align:center;}
+
+/* INFO BOXES */
+.tip-box{background:var(--forest-l);border-left:3px solid var(--forest);border-radius:0 7px 7px 0;padding:.6rem .9rem;font-size:12px;color:var(--forest);line-height:1.65;margin-bottom:.75rem;}
+.tip-box strong{display:block;margin-bottom:2px;font-weight:700;}
+.info-box{background:var(--blue-l);border-left:3px solid var(--blue);border-radius:0 7px 7px 0;padding:.6rem .9rem;font-size:12px;color:#1e40af;line-height:1.65;margin-bottom:.75rem;}
+.info-box strong{display:block;margin-bottom:2px;font-weight:700;}
+.gold-box{background:var(--gold-l);border-left:3px solid var(--gold);border-radius:0 7px 7px 0;padding:.6rem .9rem;font-size:12px;color:#7a5a10;line-height:1.65;margin-bottom:.75rem;}
+.gold-box strong{display:block;margin-bottom:2px;font-weight:700;}
+.purple-box{background:var(--purple-l);border-left:3px solid var(--purple);border-radius:0 7px 7px 0;padding:.6rem .9rem;font-size:12px;color:#5b21b6;line-height:1.65;margin-bottom:.75rem;}
+.purple-box strong{display:block;margin-bottom:2px;font-weight:700;}
+
+/* STATS */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem;margin-bottom:.9rem;}
+.stat-box{background:var(--cream2);border:1px solid var(--cream3);border-radius:9px;padding:.65rem .75rem;text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--rust);margin-bottom:.1rem;}
+.stat-label{font-size:10px;color:var(--ink3);}
+
+/* KB CARDS */
+.k-card{background:var(--cream2);border:1px solid var(--cream3);border-radius:9px;margin-bottom:.6rem;overflow:hidden;}
+.k-card-head{display:flex;align-items:center;justify-content:space-between;padding:.6rem .85rem;cursor:pointer;user-select:none;}
+.k-card-head:hover{background:var(--cream3);}
+.k-title{font-size:12px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px;flex:1;min-width:0;}
+.k-cat{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--rust-l);color:var(--rust);white-space:nowrap;flex-shrink:0;}
+.k-ttext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.k-btns{display:flex;gap:4px;flex-shrink:0;margin-left:.5rem;}
+.k-btn{padding:.22rem .55rem;border-radius:5px;border:1px solid var(--cream3);background:var(--bb);font-size:10px;font-family:'Epilogue',sans-serif;cursor:pointer;color:var(--ink2);transition:all .15s;}
+.k-btn:hover{background:var(--cream3);}
+.k-btn.del:hover{background:var(--rust-l);color:var(--rust);border-color:var(--rust-m);}
+.k-body{padding:0 .85rem .75rem;display:none;}
+.k-body.open{display:block;}
+.k-body textarea{width:100%;min-height:85px;border:1px solid var(--cream3);border-radius:7px;padding:.5rem .7rem;font-family:'Epilogue',sans-serif;font-size:12px;color:var(--ink);background:var(--bb);resize:vertical;outline:none;line-height:1.7;}
+.k-body textarea:focus{border-color:var(--rust-m);}
+.k-save{margin-top:.4rem;padding:.35rem .8rem;background:var(--rust);color:#fff;border:none;border-radius:6px;font-size:11px;font-family:'Epilogue',sans-serif;cursor:pointer;}
+
+/* FORMS */
+.fg{margin-bottom:.65rem;}
+.fl{display:block;font-size:11px;font-weight:600;color:var(--ink2);margin-bottom:.22rem;}
+.fi,.fsel,.fta{width:100%;border:1px solid var(--cream3);border-radius:7px;padding:.42rem .7rem;font-family:'Epilogue',sans-serif;font-size:12.5px;color:var(--ink);background:var(--bb);outline:none;transition:border-color .2s;}
+.fi:focus,.fsel:focus,.fta:focus{border-color:var(--rust-m);}
+.fta{min-height:75px;resize:vertical;line-height:1.65;}
+.fsel{cursor:pointer;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;}
+.sbtn{padding:.45rem 1.1rem;background:var(--rust);color:#fff;border:none;border-radius:7px;font-size:12.5px;font-family:'Epilogue',sans-serif;cursor:pointer;font-weight:500;transition:background .15s;}
+.sbtn:hover{background:var(--rust-m);}
+.sbtn.green{background:var(--forest);}
+.sbtn.green:hover{background:#245231;}
+
+/* REQUEST CARDS */
+.req-card{background:var(--cream2);border:1px solid var(--cream3);border-radius:9px;padding:.75rem .9rem;margin-bottom:.6rem;}
+.req-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.4rem;gap:.5rem;}
+.rtype{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.04em;}
+.rtype.leave{background:var(--blue-l);color:var(--blue);}
+.rtype.complaint{background:var(--rust-l);color:var(--rust);}
+.rtype.general{background:var(--purple-l);color:var(--purple);}
+.rstatus{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;}
+.rstatus.pending{background:var(--gold-l);color:var(--gold);}
+.rstatus.approved{background:var(--forest-l);color:var(--forest);}
+.rstatus.declined{background:var(--rust-l);color:var(--rust);}
+.req-name{font-size:13px;font-weight:600;color:var(--ink);}
+.req-meta{font-size:11px;color:var(--ink3);margin-top:2px;}
+.req-detail{font-size:12px;color:var(--ink2);line-height:1.65;margin:.4rem 0;}
+.req-acts{display:flex;gap:5px;margin-top:.5rem;flex-wrap:wrap;}
+.rbtn{padding:.28rem .7rem;border-radius:5px;border:none;font-size:11px;font-family:'Epilogue',sans-serif;cursor:pointer;font-weight:500;transition:all .15s;}
+.rbtn.ap{background:var(--forest-l);color:var(--forest);}
+.rbtn.ap:hover{background:#c5ddc9;}
+.rbtn.dc{background:var(--rust-l);color:var(--rust);}
+.rbtn.dc:hover{background:#f0cfc8;}
+.rbtn.rm{background:var(--cream3);color:var(--ink2);}
+
+/* LOGS */
+.log-row{display:flex;gap:7px;margin-bottom:.8rem;flex-wrap:wrap;}
+.lsearch{flex:1;min-width:130px;padding:.32rem .65rem;border-radius:6px;border:1px solid var(--cream3);background:var(--bb);font-family:'Epilogue',sans-serif;font-size:11.5px;color:var(--ink);outline:none;}
+.lsearch:focus{border-color:var(--rust-m);}
+.lfsel{padding:.32rem .65rem;border-radius:6px;border:1px solid var(--cream3);background:var(--bb);font-family:'Epilogue',sans-serif;font-size:11.5px;color:var(--ink);cursor:pointer;outline:none;}
+.exp-btn{padding:.32rem .8rem;background:var(--forest);color:#fff;border:none;border-radius:6px;font-size:11px;font-family:'Epilogue',sans-serif;cursor:pointer;}
+.sess-card{background:var(--cream2);border:1px solid var(--cream3);border-radius:9px;margin-bottom:.55rem;overflow:hidden;}
+.sess-head{display:flex;align-items:center;justify-content:space-between;padding:.55rem .85rem;cursor:pointer;user-select:none;}
+.sess-head:hover{background:var(--cream3);}
+.sess-left{display:flex;align-items:center;gap:9px;}
+.sess-ava{width:27px;height:27px;border-radius:50%;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.sess-name{font-size:12px;font-weight:600;color:var(--ink);}
+.sess-meta{font-size:10px;color:var(--ink3);margin-top:1px;}
+.sess-right{display:flex;align-items:center;gap:.5rem;}
+.sess-count{font-size:10px;background:var(--rust-l);color:var(--rust);padding:2px 6px;border-radius:4px;font-weight:600;}
+.sess-time{font-size:10px;color:var(--ink3);}
+.sess-body{display:none;border-top:1px solid var(--cream3);}
+.sess-body.open{display:block;}
+.sess-msg{padding:.5rem .85rem;border-bottom:1px solid var(--cream3);display:flex;gap:8px;align-items:flex-start;}
+.sess-msg:last-child{border-bottom:none;}
+.srole{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;flex-shrink:0;margin-top:2px;}
+.srole.staff{background:var(--rust-l);color:var(--rust);}
+.srole.bot{background:var(--forest-l);color:var(--forest);}
+.stext{font-size:11.5px;color:var(--ink2);line-height:1.6;}
+.no-items{text-align:center;padding:2rem 1rem;color:var(--ink3);font-size:12.5px;}
+.print-btn{padding:.25rem .6rem;background:var(--blue-l);color:var(--blue);border:1px solid #bcd;font-size:10px;font-family:'Epilogue',sans-serif;cursor:pointer;border-radius:5px;}
+
+/* ANNOUNCEMENTS */
+.ann-card{background:var(--cream2);border:1px solid var(--cream3);border-radius:9px;padding:.75rem .9rem;margin-bottom:.55rem;}
+.ann-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;}
+.ann-card-title{font-size:13px;font-weight:600;color:var(--ink);}
+.ann-card-meta{font-size:10px;color:var(--ink3);margin-top:2px;}
+.ann-card-body{font-size:12px;color:var(--ink2);line-height:1.65;margin-top:.4rem;}
+.ann-del{background:transparent;border:none;color:var(--ink3);cursor:pointer;font-size:13px;padding:2px 5px;border-radius:4px;flex-shrink:0;}
+.ann-del:hover{background:var(--rust-l);color:var(--rust);}
+
+/* HOSTING */
+.host-opt{background:var(--bb);border:1px solid var(--cream3);border-radius:10px;padding:.9rem 1rem;margin-bottom:.65rem;}
+.host-head{display:flex;align-items:center;gap:8px;margin-bottom:.5rem;flex-wrap:wrap;}
+.hbadge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.04em;}
+.hbadge.free{background:#dcfce7;color:#166534;}
+.hbadge.easy{background:#dbeafe;color:#1e40af;}
+.hbadge.best{background:var(--rust-l);color:var(--rust);}
+.host-title{font-size:12.5px;font-weight:600;color:var(--ink);}
+.host-steps{font-size:12px;color:var(--ink2);line-height:1.8;}
+.host-steps ol{padding-left:1.1rem;margin-top:.35rem;}
+.host-steps li{margin-bottom:3px;}
+.host-url{background:var(--cream2);border:1px solid var(--cream3);border-radius:5px;padding:.3rem .6rem;font-family:monospace;font-size:11px;color:var(--rust);display:inline-block;margin-top:.3rem;}
+
+/* TOUR */
+.tour-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:center;justify-content:center;}
+.tour-overlay.open{display:flex;}
+.tour-card{background:var(--bb);border-radius:16px;padding:2rem;max-width:440px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:fadeUp .4s ease;}
+.tour-icon{font-size:2.5rem;margin-bottom:.9rem;text-align:center;}
+.tour-title{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--ink);margin-bottom:.5rem;text-align:center;}
+.tour-body{font-size:13px;color:var(--ink2);line-height:1.75;margin-bottom:1.2rem;}
+.tour-body ul{padding-left:1.2rem;margin:.4rem 0;}
+.tour-body li{margin-bottom:4px;}
+.tour-progress{display:flex;gap:5px;justify-content:center;margin-bottom:1rem;}
+.tour-dot{width:7px;height:7px;border-radius:50%;background:var(--cream3);}
+.tour-dot.active{background:var(--rust);}
+.tour-btns{display:flex;justify-content:space-between;align-items:center;}
+.tbtn{padding:.45rem 1.1rem;border-radius:7px;border:none;font-family:'Epilogue',sans-serif;font-size:13px;cursor:pointer;font-weight:500;}
+.tbtn.pri{background:var(--rust);color:#fff;}
+.tbtn.pri:hover{background:var(--rust-m);}
+.tbtn.skip{background:transparent;color:var(--ink3);border:1px solid var(--cream3);}
+.tour-step-counter{font-size:11px;color:var(--ink3);}
+
+/* MOBILE */
+.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150;}
+.mob-overlay.open{display:block;}
+@media(max-width:700px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:160;transform:translateX(-100%);}
+  .sidebar.mob-open{transform:translateX(0);}
+  .menu-btn{display:flex;}
+  .sug-grid{grid-template-columns:1fr;}
+  .msg-body{max-width:86%;}
+  .panel{width:100vw;}
+  .stat-row{grid-template-columns:1fr 1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .hdr-btn span{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="mob-overlay" id="mobOverlay" onclick="closeMobileSB()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sb-top">
+    <div class="brand"><div class="brand-mark">🏛</div><div class="brand-name">PeopleDesk</div></div>
+    <div class="brand-tag">HR Intelligence Centre</div>
+  </div>
+  <div class="nav-sec" id="nav-sec"></div>
+  <div class="sb-foot">
+    <div class="agent-row">
+      <div class="agent-ava">🤖<div class="agent-dot"></div></div>
+      <div><div class="an">HR Assistant</div><div class="ar" id="kb-label">Loading…</div></div>
+    </div>
+    <div class="sb-btns">
+      <button class="sab hl" onclick="openProt('dashOverlay')">📊 HR Dashboard & Logs</button>
+      <button class="sab hl" onclick="openProt('reqOverlay')">📋 Leave &amp; Complaint Requests</button>
+      <button class="sab" onclick="openProt('adminOverlay')">⚙ Edit Knowledge Base</button>
+      <button class="sab" onclick="openProt('annOverlay')">📣 Post Announcement</button>
+      <button class="sab" onclick="openHosting()">🌐 How to Share with Staff</button>
+      <button class="sab" onclick="openTour()">❓ What is PeopleDesk?</button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="chat-header">
+    <div class="hdr-left">
+      <button class="menu-btn" onclick="toggleMobileSB()">☰</button>
+      <div class="hdr-ava">🏛<div class="online-ring"></div></div>
+      <div><div class="hdr-title" id="bot-name-display">PeopleDesk HR Assistant</div><div class="hdr-sub">Confidential · Instant answers · Always available</div></div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-btn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+      <button class="hdr-btn" onclick="toggleSearch()">🔍 <span>Search</span></button>
+      <button class="hdr-btn" onclick="downloadChat()">⬇ <span>Export</span></button>
+      <button class="hdr-btn danger" onclick="resetChat()">✕ <span>Clear</span></button>
+    </div>
+  </div>
+  <div class="ann-bar hidden" id="annBar">
+    <span onclick="showAnn()">📣 <span id="ann-preview">Announcement from HR</span></span>
+    <button class="close-ann" onclick="dismissAnn()">✕</button>
+  </div>
+  <div class="chat-search-wrap hidden" id="searchWrap">
+    <input type="text" class="chat-search" id="chat-search" placeholder="🔍 Search conversation…" oninput="searchChat(this.value)" onkeydown="if(event.key==='Escape')toggleSearch()">
+  </div>
+  <div class="msgs-wrap" id="messages"></div>
+  <div class="input-zone">
+    <div class="quick-actions">
+      <button class="qa-btn" onclick="quickAsk('How do I apply for annual leave?')">📅 Apply leave</button>
+      <button class="qa-btn" onclick="quickAsk('When is payday?')">💰 Payday</button>
+      <button class="qa-btn" onclick="quickAsk('What is the remote work policy?')">🏠 Remote work</button>
+      <button class="qa-btn" onclick="openFormPanel('leave')">📝 Submit leave request</button>
+      <button class="qa-btn" onclick="openFormPanel('complaint')">🛡 Report an issue</button>
+    </div>
+    <div class="input-box">
+      <textarea id="chat-input" rows="1" placeholder="Ask about leave, payroll, benefits, policies…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+    <div class="input-foot">
+      <span class="input-hint">Enter to send · Shift+Enter for new line</span>
+      <span class="input-hint" id="char-count"></span>
+    </div>
+  </div>
+</div>
+
+<!-- FORMS PANEL -->
+<div class="overlay" id="formOverlay" onclick="overlayClick(event,'formOverlay')">
+  <div class="panel">
+    <div class="p-head"><div><div class="p-title">Submit a Request</div><div class="p-sub">Sent directly and confidentially to HR</div></div><button class="p-close" onclick="closePanel('formOverlay')">✕</button></div>
+    <div class="p-tabs">
+      <button class="p-tab active" onclick="fTab(this,'ftab-leave')">🗓 Leave Request</button>
+      <button class="p-tab" onclick="fTab(this,'ftab-complaint')">🛡 Report Issue</button>
+      <button class="p-tab" onclick="fTab(this,'ftab-general')">✉️ General Enquiry</button>
+    </div>
+    <div class="p-body">
+      <div id="ftab-leave"></div>
+      <div id="ftab-complaint" style="display:none"></div>
+      <div id="ftab-general" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="overlay" id="dashOverlay" onclick="overlayClick(event,'dashOverlay')">
+  <div class="panel wide">
+    <div class="p-head"><div><div class="p-title">HR Dashboard & Staff Logs</div><div class="p-sub">Every staff conversation logged here · Persists across sessions</div></div><button class="p-close" onclick="closePanel('dashOverlay')">✕</button></div>
+    <div class="p-tabs">
+      <button class="p-tab active" onclick="dTab(this,'dtab-logs')">💬 Conversation Logs</button>
+      <button class="p-tab" onclick="dTab(this,'dtab-stats')">📊 Stats & Insights</button>
+    </div>
+    <div class="p-body"><div id="dtab-logs"></div><div id="dtab-stats" style="display:none"></div></div>
+  </div>
+</div>
+
+<!-- REQUESTS -->
+<div class="overlay" id="reqOverlay" onclick="overlayClick(event,'reqOverlay')">
+  <div class="panel">
+    <div class="p-head"><div><div class="p-title">Staff Requests</div><div class="p-sub">Leave applications · Complaints · General enquiries</div></div><button class="p-close" onclick="closePanel('reqOverlay')">✕</button></div>
+    <div class="p-tabs">
+      <button class="p-tab active" onclick="rTab(this,'all')">All</button>
+      <button class="p-tab" onclick="rTab(this,'leave')">🗓 Leave</button>
+      <button class="p-tab" onclick="rTab(this,'complaint')">🛡 Complaints</button>
+      <button class="p-tab" onclick="rTab(this,'general')">✉️ General</button>
+    </div>
+    <div class="p-body" id="req-body"></div>
+  </div>
+</div>
+
+<!-- ADMIN KB -->
+<div class="overlay" id="adminOverlay" onclick="overlayClick(event,'adminOverlay')">
+  <div class="panel">
+    <div class="p-head"><div><div class="p-title">Knowledge Base Editor</div><div class="p-sub">Edit · Add · Delete policy entries</div></div><button class="p-close" onclick="closePanel('adminOverlay')">✕</button></div>
+    <div class="p-tabs">
+      <button class="p-tab active" onclick="aTab(this,'atab-kb')">📚 All Entries</button>
+      <button class="p-tab" onclick="aTab(this,'atab-add')">➕ Add New</button>
+      <button class="p-tab" onclick="aTab(this,'atab-settings')">⚙ Settings</button>
+    </div>
+    <div class="p-body"><div id="atab-kb"></div><div id="atab-add" style="display:none"></div><div id="atab-settings" style="display:none"></div></div>
+  </div>
+</div>
+
+<!-- ANNOUNCEMENTS -->
+<div class="overlay" id="annOverlay" onclick="overlayClick(event,'annOverlay')">
+  <div class="panel">
+    <div class="p-head"><div><div class="p-title">Announcements</div><div class="p-sub">Post messages that appear as banners for all staff</div></div><button class="p-close" onclick="closePanel('annOverlay')">✕</button></div>
+    <div class="p-tabs">
+      <button class="p-tab active" onclick="annTab(this,'anntab-post')">📣 Post New</button>
+      <button class="p-tab" onclick="annTab(this,'anntab-history')">📋 History</button>
+    </div>
+    <div class="p-body"><div id="anntab-post"></div><div id="anntab-history" style="display:none"></div></div>
+  </div>
+</div>
+
+<!-- HOSTING -->
+<div class="overlay" id="hostOverlay" onclick="overlayClick(event,'hostOverlay')">
+  <div class="panel">
+    <div class="p-head"><div><div class="p-title">How to Share PeopleDesk with Staff</div><div class="p-sub">Host as a website · Share a link · Works on any device</div></div><button class="p-close" onclick="closePanel('hostOverlay')">✕</button></div>
+    <div class="p-body" id="host-body"></div>
+  </div>
+</div>
+
+<!-- PIN GATE -->
+<div class="overlay" id="pinOverlay">
+  <div class="panel" style="width:420px;height:auto;margin:auto;border-radius:16px;overflow:hidden;">
+    <div class="p-head"><div><div class="p-title">HR Access Only</div><div class="p-sub">Enter your 4-digit HR PIN to continue</div></div><button class="p-close" onclick="closePanel('pinOverlay')">✕</button></div>
+    <div style="padding:2rem 1.5rem;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:.75rem;">🔒</div>
+      <p style="font-size:13px;color:var(--ink2);margin-bottom:1.2rem;line-height:1.65;">This section is for HR staff only.</p>
+      <div class="pin-row">
+        <input type="password" maxlength="1" class="pin-digit" id="p1" oninput="pinNext(this,'p2')" onkeydown="pinBack(event,this,null)">
+        <input type="password" maxlength="1" class="pin-digit" id="p2" oninput="pinNext(this,'p3')" onkeydown="pinBack(event,this,'p1')">
+        <input type="password" maxlength="1" class="pin-digit" id="p3" oninput="pinNext(this,'p4')" onkeydown="pinBack(event,this,'p2')">
+        <input type="password" maxlength="1" class="pin-digit" id="p4" oninput="pinSubmit()" onkeydown="pinBack(event,this,'p3')">
+      </div>
+      <div class="pin-error" id="pin-error">Incorrect PIN. Please try again.</div>
+      <div class="pin-hint">Default PIN: <strong>1234</strong> — change it in Settings</div>
+      <br><button class="sbtn" onclick="checkPin()" style="margin-top:.5rem;">Unlock →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOUR -->
+<div class="tour-overlay" id="tourOverlay">
+  <div class="tour-card" id="tour-card"></div>
+</div>
+
+<script>
+// ── STORAGE ──────────────────────────────────────────
+function store(k,v){try{localStorage.setItem('pd_'+k,JSON.stringify(v));}catch(e){}}
+function get(k,d){try{const v=localStorage.getItem('pd_'+k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
+
+// ── KB ───────────────────────────────────────────────
+let KB=get('kb',[
+  {id:1,category:"Leave & Absence",title:"Annual Leave",content:"**Annual Leave Policy**\n\nAll confirmed employees are entitled to:\n- **0–2 years:** 15 working days per year\n- **3–5 years:** 18 working days per year\n- **6+ years:** 21 working days per year\n- **Senior/Management:** 25 working days per year\n\n**How to Apply:**\n1. Submit via this chatbot (click 'Submit leave request' below) or complete a Leave Application Form\n2. At least 5 working days' notice required\n3. Line manager approves; HR sends confirmation\n\n**Key Rules:**\n- Max 5 days carry-over to next year; excess forfeited\n- Leave during probation requires written approval\n- Annual leave excludes public holidays\n\nContact hr@company.com for help."},
+  {id:2,category:"Leave & Absence",title:"Sick Leave",content:"**Sick Leave Entitlement**\n\n- **Up to 10 days fully paid** per year\n- **Days 11–15:** Half-pay\n- **Beyond 15 days:** Unpaid; HR review + medical certification required\n\n**Steps:**\n1. Notify your line manager **before your shift starts**\n2. Email hr@company.com the same day\n3. For **3+ consecutive days**, provide a doctor's certificate on return\n4. Absences beyond 5 days trigger a return-to-work meeting\n\n**Note:** Probationary employees get max 3 days paid sick leave. Abuse of sick leave is a disciplinary matter."},
+  {id:3,category:"Leave & Absence",title:"Maternity & Paternity Leave",content:"**Maternity:** 16 weeks (4 months) fully paid. Must have 6 months' continuous service. Notify HR at least 8 weeks before due date. Additional 4 weeks unpaid available.\n\n**Paternity:** 5 working days fully paid. Taken within 4 weeks of birth. Notify HR 4 weeks in advance.\n\n**Adoption:** Primary adopter — 10 weeks paid. Secondary — 3 working days.\n\nSubmit all requests with supporting documents to hr@company.com."},
+  {id:4,category:"Leave & Absence",title:"Compassionate & Emergency Leave",content:"**Compassionate Leave:**\n- Spouse/Partner/Child: 5 working days paid\n- Parent/Sibling/Parent-in-law: 3 working days paid\n- Extended family: 1 working day\n\nAdditional unpaid leave may be granted case-by-case.\n\n**Emergency Leave:** Up to 2 days per year paid for urgent personal emergencies. Notify manager immediately; submit explanation to HR within 24 hours.\n\nEmail hr@company.com. Paperwork can follow."},
+  {id:5,category:"Payroll & Compensation",title:"Payroll Dates & Salary",content:"**Payday:** 25th of every month. If the 25th falls on a weekend or public holiday, payment is made on the last working day before.\n\n**Payslips:** Sent to your company email on payday. Also on the HR portal.\n\n**Deductions:** Income Tax (PAYE), Pension (employee 8% + employer 10%), Health Insurance premium.\n\n**Payslip queries:** Email payroll@company.com by the 28th of the month."},
+  {id:6,category:"Payroll & Compensation",title:"Salary Review & Increments",content:"**Annual review every January** following the December appraisal.\n\n**Increment by rating:**\n- Exceptional (5): Up to 15%\n- Exceeds Expectations (4): 8–12%\n- Meets Expectations (3): 3–6%\n- Partially Meets (2): 0–2%\n- Does Not Meet (1): No increment; PIP mandatory\n\nMinimum 6 months in post to be eligible. Speak with your HR Business Partner about your grade and pay scale."},
+  {id:7,category:"Benefits",title:"Health Insurance (HMO)",content:"**Coverage:** All confirmed employees and up to 4 registered dependants.\n\n**Covered:** GP, hospitalization, surgery, diagnostics, dental (basic), optical (once/year), maternity care, emergencies.\n\n**How to Use:** Find an accredited facility on the HMO provider app. Present HMO card + staff ID — direct billing, do not pay out of pocket.\n\n**Emergencies at non-accredited facilities:** Attend, then contact HR next business day for reimbursement.\n\n**Enrolling Dependants:** Submit Dependant Enrolment Form with birth/marriage certificate to hr@company.com within 30 days of joining."},
+  {id:8,category:"Benefits",title:"Pension & Retirement",content:"**Contributions:** Employee 8% + Employer 10% = 18% monthly into your pension fund.\n\n**PFA:** Submit your RSA PIN to HR during onboarding. Existing RSA from previous employer continues.\n\n**Access:** Age 50 (early) or 60 (standard). 25% as lump sum on retirement.\n\n**Gratuity:** 5–9 years = 1 month salary/year served. 10+ years = 1.5 months/year served."},
+  {id:9,category:"Benefits",title:"Allowances & Benefits",content:"**Transport Allowance:** Monthly with salary; varies by grade.\n\n**Meal Subsidy:** Canteen 70% company / 30% staff. No canteen = meal allowance in salary.\n\n**Staff Loans:** Post-probation; max 50% of annual gross salary; interest-free; 12-month repayment.\n\n**L&D Budget:** Junior ₦150k/$150 | Mid ₦250k/$250 | Senior ₦400k/$400 per year.\n\n**Long Service Awards:** At 5, 10, and 15 years.\n\n**Referral Bonus:** Refer a hired candidate who completes 3 months — earn a bonus."},
+  {id:10,category:"Company Policies",title:"Code of Conduct",content:"**Core Standards:** Integrity, honesty, professionalism, respect for all colleagues and clients. Protect confidential information. Use company resources for business only. Declare conflicts of interest in writing.\n\n**Not Acceptable:** Discrimination or harassment, falsifying records, gifts above ₦5,000/$10, disparaging the company on social media, working for a competitor without approval, reporting to work under the influence.\n\n**Disciplinary Levels:** Verbal Warning → Written Warning → Final Written Warning → Dismissal. Gross misconduct (theft, fraud, violence, serious data breach) may result in summary dismissal."},
+  {id:11,category:"Company Policies",title:"Anti-Harassment Policy",content:"**Zero Tolerance** on all harassment, bullying, and discrimination.\n\n**Covered:** Sexual harassment (verbal, physical, digital), bullying, discrimination on any basis (gender, age, race, religion, disability, sexual orientation, pregnancy), victimising complainants.\n\n**To Report:**\n1. Document everything — dates, what happened, witnesses\n2. Email hr@company.com or use the 'Report an Issue' button in this chatbot\n3. Anonymous hotline: 0800-XXX-XXXX\n\n**What Happens:** HR acknowledges in 2 working days. Neutral investigation conducted. Strictly confidential. No retaliation for good-faith complaints."},
+  {id:12,category:"Company Policies",title:"Remote & Hybrid Work",content:"**Eligibility:** Post-probation employees in operationally suitable roles with satisfactory performance.\n\n**Model:** 3 days in office, 2 days remote per week. Core in-office days (usually Tue–Thu) set by department.\n\n**Expectations:** Available during core hours (8am–5pm), camera on in meetings, reliable internet, quiet workspace, data on approved platforms only.\n\n**Equipment:** Company laptop provided. Internet allowance ₦10,000/$15/month included in salary.\n\nFull-time remote requires written approval from HR and department head."},
+  {id:13,category:"Performance",title:"Performance Appraisal",content:"**Cycle:** Mid-Year Review (July) and Annual Review (December — determines salary review).\n\n**Process:** Self-assessment → Manager assessment → Appraisal meeting → Agree rating (1–5) → Set SMART goals.\n\n**Ratings:** 5=Exceptional | 4=Exceeds | 3=Meets | 2=Partially Meets | 1=Does Not Meet.\n\n**PIP:** Ratings of 1 or 2 trigger a Performance Improvement Plan — 60–90 day timeframe, regular check-ins. Success = return to normal standing. Failure may lead to demotion or termination.\n\nAppeal any rating by contacting HR."},
+  {id:14,category:"Learning & Development",title:"Training & Development",content:"**Annual L&D Budget:** Junior ₦150k/$150 | Mid ₦250k/$250 | Senior ₦400k/$400.\n\n**Uses:** External courses, Coursera/LinkedIn Learning/Udemy, certifications, conferences (50% covered), professional memberships.\n\n**How:** Submit Training Request Form to manager and HR at least 2 weeks in advance.\n\n**Free In-House (quarterly):** Leadership, communication, Excel & data, compliance & ethics.\n\n**Mentorship:** Apply each January to be paired with a senior mentor."},
+  {id:15,category:"Onboarding",title:"New Employee Onboarding",content:"**Before Day 1:** Welcome email, document checklist, and IT login credentials sent the day before.\n\n**Day 1 Documents:** Government ID, proof of address, academic certificates (originals + copies), bank details, signed contract.\n\n**First Week:** HR welcome + office tour (Day 1) → Role orientation with manager (Days 2–3) → Mandatory e-learning: compliance, data protection, health & safety (Days 4–5).\n\n**Probation:** 3 months (extendable). Reviews at months 2 and 3. Successful completion = confirmation letter + full benefits activated.\n\n**Buddy Programme:** Every new joiner assigned a peer buddy for 90 days."},
+  {id:16,category:"Offboarding",title:"Resignation & Offboarding",content:"**Notice Periods:** Junior (Grades 1–4): 1 month | Mid-level (Grades 5–7): 2 months | Senior (Grade 8+): 3 months.\n\n**To Resign:** Write a formal resignation letter to your manager, copy hr@company.com. State your last working day. HR acknowledges in writing within 2 working days.\n\n**Clearance:** IT (return equipment + accounts deactivated), Finance (clear loans/expenses), HR (return ID/passes), Manager (handover complete).\n\n**Exit Interview:** Confidential, voluntary — scheduled by HR during notice period.\n\n**Final Pay:** Paid on normal payroll date after last working day, including outstanding leave.\n\n**Reference Letters:** Issued by HR on request — allow 5 working days."}
+]);
+function saveKB(){store('kb',KB);}
+
+const ICONS={"Leave & Absence":"🗓","Payroll & Compensation":"💳","Benefits":"🎁","Company Policies":"📋","Performance":"📈","Learning & Development":"🎓","Onboarding":"👋","Offboarding":"🚪"};
+
+// ── PIN ───────────────────────────────────────────────
+let HR_PIN=get('hr_pin','1234');
+let pinUnlocked=false;
+let pendingPanel=null;
+
+function openProt(id){
+  if(pinUnlocked){openPanel(id);return;}
+  pendingPanel=id;
+  clearPin();
+  document.getElementById('pinOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('p1').focus(),100);
+}
+function pinNext(el,nextId){if(el.value&&nextId)document.getElementById(nextId).focus();}
+function pinBack(e,el,prevId){if(e.key==='Backspace'&&!el.value&&prevId)document.getElementById(prevId).focus();}
+function pinSubmit(){checkPin();}
+function clearPin(){
+  ['p1','p2','p3','p4'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  const er=document.getElementById('pin-error');if(er)er.style.display='none';
+}
+function checkPin(){
+  const entered=['p1','p2','p3','p4'].map(id=>document.getElementById(id)?.value||'').join('');
+  if(entered===HR_PIN){
+    pinUnlocked=true;closePanel('pinOverlay');
+    if(pendingPanel){openPanel(pendingPanel);pendingPanel=null;}
+  } else {
+    document.getElementById('pin-error').style.display='block';
+    clearPin();setTimeout(()=>document.getElementById('p1')?.focus(),50);
+  }
+}
+
+// ── OPEN / CLOSE PANELS ──────────────────────────────
+function openPanel(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='dashOverlay'){renderLogs();renderStats();}
+  if(id==='reqOverlay'){renderReqs('all');}
+  if(id==='adminOverlay'){renderKB();renderAddForm();renderSettings();}
+  if(id==='annOverlay'){renderAnnPost();renderAnnHistory();}
+}
+function closePanel(id){document.getElementById(id).classList.remove('open');}
+function overlayClick(e,id){if(e.target===document.getElementById(id))closePanel(id);}
+
+// ── REQUESTS ─────────────────────────────────────────
+let REQUESTS=get('requests',[]);
+function saveReqs(){store('requests',REQUESTS);}
+
+function openFormPanel(tab){
+  document.getElementById('formOverlay').classList.add('open');
+  renderFormTabs();
+  if(tab==='complaint'){
+    document.querySelectorAll('#formOverlay .p-tab').forEach((t,i)=>t.classList.toggle('active',i===1));
+    ['ftab-leave','ftab-complaint','ftab-general'].forEach((id,i)=>document.getElementById(id).style.display=i===1?'block':'none');
+  }
+}
+function renderFormTabs(){
+  document.getElementById('ftab-leave').innerHTML=leaveForm();
+  document.getElementById('ftab-complaint').innerHTML=complaintForm();
+  document.getElementById('ftab-general').innerHTML=generalForm();
+}
+function fTab(btn,id){
+  document.querySelectorAll('#formOverlay .p-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['ftab-leave','ftab-complaint','ftab-general'].forEach(i=>document.getElementById(i).style.display=i===id?'block':'none');
+}
+
+function leaveForm(){return `<div class="tip-box"><strong>📅 Leave Request</strong>This goes directly to HR and your line manager.</div>
+<div class="fg"><label class="fl">Full Name *</label><input type="text" class="fi" id="lr-name" placeholder="Your full name"></div>
+<div class="fg"><label class="fl">Department</label><input type="text" class="fi" id="lr-dept" placeholder="e.g. Finance, Operations, IT"></div>
+<div class="fg"><label class="fl">Leave Type *</label><select class="fsel" id="lr-type"><option>Annual Leave</option><option>Sick Leave</option><option>Maternity Leave</option><option>Paternity Leave</option><option>Compassionate Leave</option><option>Emergency Leave</option><option>Unpaid Leave</option><option>Study Leave</option></select></div>
+<div class="form-row">
+  <div class="fg"><label class="fl">Start Date *</label><input type="date" class="fi" id="lr-start"></div>
+  <div class="fg"><label class="fl">End Date *</label><input type="date" class="fi" id="lr-end"></div>
+</div>
+<div class="fg"><label class="fl">Reason / Notes</label><textarea class="fta" id="lr-notes" placeholder="Optional context…"></textarea></div>
+<div class="fg"><label class="fl">Line Manager's Name</label><input type="text" class="fi" id="lr-mgr" placeholder="So HR can copy them on the approval"></div>
+<button class="sbtn green" onclick="submitLeave()">📤 Submit Leave Request</button>`;}
+
+function complaintForm(){return `<div class="purple-box"><strong>🛡 Your complaint is confidential</strong>Only HR will see this. No retaliation for good-faith complaints. You may stay anonymous.</div>
+<div class="fg"><label class="fl">Your Name (leave blank to stay anonymous)</label><input type="text" class="fi" id="cf-name" placeholder="Optional — leave blank to submit anonymously"></div>
+<div class="fg"><label class="fl">Nature of Issue *</label><select class="fsel" id="cf-type"><option>Harassment or Bullying</option><option>Discrimination</option><option>Workplace Conflict</option><option>Unsafe Working Conditions</option><option>Unprofessional Behaviour</option><option>Policy Violation</option><option>Payroll or Benefits Issue</option><option>Other</option></select></div>
+<div class="fg"><label class="fl">Department / Area</label><input type="text" class="fi" id="cf-dept" placeholder="Where did this occur?"></div>
+<div class="fg"><label class="fl">Date(s) of Incident</label><input type="date" class="fi" id="cf-date"></div>
+<div class="fg"><label class="fl">Describe what happened *</label><textarea class="fta" id="cf-body" placeholder="Include who was involved, what was said or done, and any witnesses." style="min-height:110px;"></textarea></div>
+<div class="fg"><label class="fl">Desired outcome</label><textarea class="fta" id="cf-outcome" placeholder="e.g. mediation, formal investigation, policy clarification…"></textarea></div>
+<button class="sbtn" onclick="submitComplaint()">📤 Submit Confidentially</button>`;}
+
+function generalForm(){return `<div class="info-box"><strong>✉️ General HR Enquiry</strong>For anything not covered in the chatbot or that you'd prefer to send directly to HR.</div>
+<div class="fg"><label class="fl">Your Name *</label><input type="text" class="fi" id="gf-name" placeholder="Full name"></div>
+<div class="fg"><label class="fl">Subject *</label><input type="text" class="fi" id="gf-subject" placeholder="Brief subject of your enquiry"></div>
+<div class="fg"><label class="fl">Message *</label><textarea class="fta" id="gf-body" placeholder="Describe your question or concern…" style="min-height:100px;"></textarea></div>
+<div class="fg"><label class="fl">Preferred Response</label><select class="fsel" id="gf-pref"><option>Email</option><option>Phone call</option><option>In-person meeting</option></select></div>
+<button class="sbtn" onclick="submitGeneral()">📤 Send to HR</button>`;}
+
+function submitLeave(){
+  const name=v('lr-name'),type=v('lr-type','select'),start=v('lr-start'),end=v('lr-end');
+  if(!name||!start||!end){alert('Please fill in name, start date, and end date.');return;}
+  const days=Math.max(1,Math.ceil((new Date(end)-new Date(start))/(864e5))+1);
+  REQUESTS.unshift({id:'r'+Date.now(),type:'leave',status:'pending',name,dept:v('lr-dept'),leaveType:type,start,end,days,notes:v('lr-notes'),manager:v('lr-mgr'),submitted:new Date().toISOString()});
+  saveReqs();closePanel('formOverlay');
+  addBotMsg(`Done, **${name}**! Your **${type}** request (${start} to ${end}, ${days} day${days!==1?'s':''}) has been submitted to HR. You'll receive a response within **2 working days**.`);
+}
+function submitComplaint(){
+  const body=v('cf-body');if(!body){alert('Please describe the issue.');return;}
+  const name=v('cf-name')||'Anonymous';
+  REQUESTS.unshift({id:'r'+Date.now(),type:'complaint',status:'pending',name,issueType:v('cf-type','select'),dept:v('cf-dept'),incDate:v('cf-date'),body,outcome:v('cf-outcome'),submitted:new Date().toISOString()});
+  saveReqs();closePanel('formOverlay');
+  addBotMsg(`Your complaint has been submitted **confidentially** to HR.\n\nReference: **#${Date.now().toString().slice(-6)}**\n\nHR will acknowledge within **2 working days**. You will not face retaliation for raising this in good faith.\n\nFor immediate support: anonymous hotline **0800-XXX-XXXX**.`);
+}
+function submitGeneral(){
+  const name=v('gf-name'),subject=v('gf-subject'),body=v('gf-body');
+  if(!name||!subject||!body){alert('Please fill in all required fields.');return;}
+  REQUESTS.unshift({id:'r'+Date.now(),type:'general',status:'pending',name,subject,body,pref:v('gf-pref','select'),submitted:new Date().toISOString()});
+  saveReqs();closePanel('formOverlay');
+  addBotMsg(`Thanks **${name}** — your enquiry about **"${subject}"** has been sent to HR. They'll be in touch via your preferred method within **2 working days**.`);
+}
+
+function renderReqs(filter){
+  const el=document.getElementById('req-body');
+  const reqs=filter==='all'?REQUESTS:REQUESTS.filter(r=>r.type===filter);
+  const pending=REQUESTS.filter(r=>r.status==='pending').length;
+  let h=`<div class="tip-box"><strong>📋 Staff Requests</strong>Review, approve, or decline leave applications, complaints, and enquiries.</div>`;
+  if(pending) h+=`<div class="gold-box"><strong>⚠ ${pending} pending request${pending!==1?'s':''}</strong>These need your attention.</div>`;
+  if(!reqs.length){h+=`<div class="no-items">No ${filter==='all'?'':filter} requests yet.</div>`;el.innerHTML=h;return;}
+  reqs.forEach(r=>{
+    const dt=new Date(r.submitted).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const detail=r.type==='leave'?`${r.leaveType} · ${r.start} to ${r.end} (${r.days} days)`:r.type==='complaint'?r.issueType:r.subject||'';
+    const body=r.body||r.notes||'';
+    h+=`<div class="req-card">
+      <div class="req-head">
+        <div>
+          <div style="display:flex;gap:5px;margin-bottom:3px;"><span class="rtype ${r.type}">${r.type.toUpperCase()}</span><span class="rstatus ${r.status}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span></div>
+          <div class="req-name">${r.name}</div>
+          <div class="req-meta">${detail} · ${dt}</div>
+        </div>
+      </div>
+      ${body?`<div class="req-detail">${body}</div>`:''}
+      ${r.outcome?`<div class="req-detail" style="font-style:italic;color:var(--ink3);font-size:11.5px;">Desired outcome: ${r.outcome}</div>`:''}
+      <div class="req-acts">
+        <button class="rbtn ap" onclick="updateReq('${r.id}','approved')">✓ Approve</button>
+        <button class="rbtn dc" onclick="updateReq('${r.id}','declined')">✕ Decline</button>
+        <button class="rbtn rm" onclick="deleteReq('${r.id}')">🗑 Remove</button>
+      </div>
+    </div>`;
+  });
+  el.innerHTML=h;
+}
+function updateReq(id,st){const r=REQUESTS.find(x=>x.id===id);if(r){r.status=st;saveReqs();renderReqs('all');}}
+function deleteReq(id){if(!confirm('Remove this request?'))return;REQUESTS=REQUESTS.filter(x=>x.id!==id);saveReqs();renderReqs('all');}
+function rTab(btn,filter){document.querySelectorAll('#reqOverlay .p-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderReqs(filter);}
+
+// ── ANNOUNCEMENTS ────────────────────────────────────
+let ANNS=get('anns',[]);
+function saveAnns(){store('anns',ANNS);}
+
+function renderAnnPost(){
+  document.getElementById('anntab-post').innerHTML=`
+  <div class="info-box"><strong>📣 How It Works</strong>When you post an announcement, a purple banner appears at the top of the chatbot for all staff. They click it to read the full message.</div>
+  <div class="fg"><label class="fl">Title *</label><input type="text" class="fi" id="ann-title" placeholder="e.g. Public Holiday Notice, Payroll Update, Policy Change"></div>
+  <div class="fg"><label class="fl">Message *</label><textarea class="fta" id="ann-body" placeholder="Write the full announcement…" style="min-height:100px;"></textarea></div>
+  <div class="fg"><label class="fl">Priority</label><select class="fsel" id="ann-pri"><option>Normal</option><option>Important</option><option>Urgent</option></select></div>
+  <button class="sbtn" onclick="postAnn()">📣 Post Announcement</button>`;
+}
+
+function renderAnnHistory(){
+  const el=document.getElementById('anntab-history');
+  if(!ANNS.length){el.innerHTML='<div class="no-items">No announcements posted yet.</div>';return;}
+  el.innerHTML=ANNS.map(a=>{
+    const dt=new Date(a.date).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    return `<div class="ann-card"><div class="ann-card-head"><div><div class="ann-card-title">${a.title}</div><div class="ann-card-meta">${dt} · ${a.priority}</div></div><button class="ann-del" onclick="deleteAnn('${a.id}')">🗑</button></div><div class="ann-card-body">${a.body}</div></div>`;
+  }).join('');
+}
+
+function postAnn(){
+  const title=v('ann-title'),body=v('ann-body');
+  if(!title||!body){alert('Please fill in title and message.');return;}
+  ANNS.unshift({id:'a'+Date.now(),title,body,priority:v('ann-pri','select'),date:new Date().toISOString(),dismissed:false});
+  saveAnns();
+  document.getElementById('ann-title').value='';document.getElementById('ann-body').value='';
+  alert('Announcement posted! Staff will see it as a banner.');
+  checkAnnBanner();renderAnnHistory();
+}
+function deleteAnn(id){ANNS=ANNS.filter(a=>a.id!==id);saveAnns();renderAnnHistory();checkAnnBanner();}
+function annTab(btn,id){
+  document.querySelectorAll('#annOverlay .p-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['anntab-post','anntab-history'].forEach(i=>document.getElementById(i).style.display=i===id?'block':'none');
+  if(id==='anntab-history')renderAnnHistory();
+}
+function checkAnnBanner(){
+  const active=ANNS.find(a=>!a.dismissed);
+  const bar=document.getElementById('annBar');
+  if(active){bar.classList.remove('hidden');document.getElementById('ann-preview').textContent=active.title;bar._aid=active.id;}
+  else bar.classList.add('hidden');
+}
+function showAnn(){const id=document.getElementById('annBar')._aid;const a=ANNS.find(x=>x.id===id);if(a)addBotMsg(`📣 **${a.title}**\n\n${a.body}`);}
+function dismissAnn(){const id=document.getElementById('annBar')._aid;const a=ANNS.find(x=>x.id===id);if(a){a.dismissed=true;saveAnns();}checkAnnBanner();}
+
+// ── LOGS / DASHBOARD ─────────────────────────────────
+let LOGS=get('logs',[]);
+function saveLogs(){store('logs',LOGS);}
+
+function logSession(){
+  const idx=LOGS.findIndex(l=>l.id===sessId);
+  const entry={id:sessId,name:staffName||'Anonymous',date:new Date().toISOString(),messages:chatMsgs.map(m=>({role:m.role,text:m.text,time:m.time}))};
+  if(idx>-1)LOGS[idx]=entry;else LOGS.unshift(entry);
+  if(LOGS.length>300)LOGS=LOGS.slice(0,300);
+  saveLogs();
+}
+
+function sessHTML(s){
+  const msgs=s.messages||[];
+  const umsgs=msgs.filter(m=>m.role==='user');
+  const preview=(umsgs[0]?.text||'No messages').slice(0,55);
+  const init=(s.name||'?').slice(0,2).toUpperCase();
+  const dt=new Date(s.date).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  let h=`<div class="sess-card">
+    <div class="sess-head" onclick="toggleSess('${s.id}')">
+      <div class="sess-left"><div class="sess-ava">${init}</div><div><div class="sess-name">${s.name}</div><div class="sess-meta">${preview}…</div></div></div>
+      <div class="sess-right"><span class="sess-count">${umsgs.length}q</span><span class="sess-time">${dt}</span><button class="print-btn" onclick="event.stopPropagation();printSess('${s.id}')">🖨</button></div>
+    </div>
+    <div class="sess-body" id="sb-${s.id}">`;
+  msgs.forEach(m=>{
+    h+=`<div class="sess-msg"><span class="srole ${m.role==='user'?'staff':'bot'}">${m.role==='user'?s.name:'BOT'}</span><div class="stext">${m.text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</div></div>`;
+  });
+  return h+`</div></div>`;
+}
+
+function renderLogs(){
+  const el=document.getElementById('dtab-logs');
+  let h=`<div class="tip-box"><strong>📋 Staff Conversations</strong>Every conversation is stored here with name, time, and full message history. Survives page reloads and browser restarts (localStorage).</div>
+  <div class="log-row">
+    <input type="text" class="lsearch" id="lsearch" placeholder="🔍 Search by name or question…" oninput="filterLogs()">
+    <select class="lfsel" id="ldate" onchange="filterLogs()"><option value="all">All time</option><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option></select>
+    <button class="exp-btn" onclick="exportLogs()">⬇ Export</button>
+  </div><div id="logs-list">`;
+  if(!LOGS.length) h+=`<div class="no-items">No conversations yet. Staff conversations appear here once they start chatting.</div>`;
+  else LOGS.forEach(s=>{h+=sessHTML(s);});
+  h+=`</div>`;
+  el.innerHTML=h;
+}
+
+function toggleSess(id){document.getElementById('sb-'+id)?.classList.toggle('open');}
+
+function printSess(id){
+  const s=LOGS.find(l=>l.id===id);if(!s)return;
+  const w=window.open('','_blank');
+  const lines=(s.messages||[]).map(m=>`<p><strong>${m.role==='user'?s.name:'HR Bot'}</strong> <em>${m.time||''}</em><br>${m.text.replace(/\n/g,'<br>')}</p>`).join('<hr>');
+  w.document.write(`<html><head><title>Chat — ${s.name}</title><style>body{font-family:sans-serif;max-width:700px;margin:2rem auto;font-size:14px;line-height:1.65;}h2{color:#b84c2b;}hr{border:none;border-top:1px solid #eee;margin:1rem 0;}</style></head><body><h2>PeopleDesk Chat — ${s.name}</h2><p><em>${new Date(s.date).toLocaleString()}</em></p><hr>${lines}</body></html>`);
+  w.document.close();w.print();
+}
+
+function filterLogs(){
+  const q=(document.getElementById('lsearch')?.value||'').toLowerCase();
+  const df=document.getElementById('ldate')?.value||'all';
+  const now=new Date();
+  const filtered=LOGS.filter(s=>{
+    const match=s.name.toLowerCase().includes(q)||(s.messages||[]).some(m=>m.text.toLowerCase().includes(q));
+    if(!match)return false;
+    const d=new Date(s.date);
+    if(df==='today')return d.toDateString()===now.toDateString();
+    if(df==='week')return (now-d)<7*864e5;
+    if(df==='month')return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+    return true;
+  });
+  const c=document.getElementById('logs-list');
+  if(c)c.innerHTML=filtered.length?filtered.map(sessHTML).join(''):`<div class="no-items">No results found.</div>`;
+}
+
+function exportLogs(){
+  if(!LOGS.length){alert('No logs yet.');return;}
+  const lines=LOGS.map(s=>{
+    const msgs=(s.messages||[]).map(m=>`  [${m.role==='user'?s.name:'BOT'}] ${m.time||''}\n  ${m.text}`).join('\n\n');
+    return `=== ${s.name} — ${new Date(s.date).toLocaleString()} ===\n${msgs}`;
+  }).join('\n\n'+'-'.repeat(60)+'\n\n');
+  dl(`PeopleDesk Staff Logs\nExported: ${new Date().toLocaleString()}\n\n${lines}`,'peopledesk-logs.txt');
+}
+
+function renderStats(){
+  const el=document.getElementById('dtab-stats');
+  const totalQ=LOGS.reduce((a,s)=>a+(s.messages||[]).filter(m=>m.role==='user').length,0);
+  const names=[...new Set(LOGS.map(s=>s.name).filter(n=>n&&n!=='Anonymous'))];
+  const freq={};
+  LOGS.forEach(s=>(s.messages||[]).filter(m=>m.role==='user').forEach(m=>{
+    const ql=m.text.toLowerCase();
+    KB.forEach(e=>{if(ql.split(/\W+/).filter(w=>w.length>3).some(w=>(e.title+' '+e.category).toLowerCase().includes(w))){freq[e.category]=(freq[e.category]||0)+1;}});
+  }));
+  const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  let h=`<div class="stat-row">
+    <div class="stat-box"><div class="stat-num">${LOGS.length}</div><div class="stat-label">Sessions</div></div>
+    <div class="stat-box"><div class="stat-num">${totalQ}</div><div class="stat-label">Questions</div></div>
+    <div class="stat-box"><div class="stat-num">${names.length}</div><div class="stat-label">Named Staff</div></div>
+    <div class="stat-box"><div class="stat-num">${REQUESTS.filter(r=>r.status==='pending').length}</div><div class="stat-label">Pending Reqs</div></div>
+  </div>
+  <div class="gold-box"><strong>💡 HR Insight</strong>The topics below show what staff are most confused about. If one keeps coming up, that policy may need clearer communication — an all-staff email, a town hall mention, or a clearer FAQ update in the knowledge base.</div>`;
+  if(top.length&&totalQ>0){
+    h+=`<div style="font-size:10.5px;font-weight:700;color:var(--ink2);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.08em;">Most Asked Topics</div>`;
+    top.forEach(([topic,count])=>{
+      const pct=Math.min(Math.round((count/totalQ)*100)*3,100);
+      h+=`<div style="margin-bottom:.5rem;"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:3px;"><span>${topic}</span><span style="color:var(--rust);font-weight:600;">${count}</span></div><div style="height:5px;background:var(--cream3);border-radius:3px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--rust);border-radius:3px;"></div></div></div>`;
+    });
+  }
+  if(names.length){h+=`<div style="margin-top:1rem;font-size:10.5px;font-weight:700;color:var(--ink2);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.08em;">Staff Who Have Used PeopleDesk</div><div style="display:flex;flex-wrap:wrap;gap:5px;">${names.map(n=>`<span style="background:var(--cream2);border:1px solid var(--cream3);border-radius:6px;padding:2px 9px;font-size:11.5px;color:var(--ink2);">${n}</span>`).join('')}</div>`;}
+  if(!totalQ)h+=`<div class="no-items">Stats appear once staff start chatting.</div>`;
+  el.innerHTML=h;
+}
+
+function dTab(btn,id){
+  document.querySelectorAll('#dashOverlay .p-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['dtab-logs','dtab-stats'].forEach(i=>document.getElementById(i).style.display=i===id?'block':'none');
+}
+
+// ── ADMIN KB ─────────────────────────────────────────
+function renderKB(){
+  const el=document.getElementById('atab-kb');
+  const byCat={};KB.forEach(k=>{if(!byCat[k.category])byCat[k.category]=[];byCat[k.category].push(k);});
+  let h=`<div class="tip-box"><strong>✏ Editing Policies</strong>Click any entry to expand and edit. Changes take effect immediately for staff.</div>`;
+  Object.entries(byCat).forEach(([cat,entries])=>{
+    h+=`<div style="font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3);margin:.85rem 0 .3rem;">${cat}</div>`;
+    entries.forEach(e=>{
+      h+=`<div class="k-card"><div class="k-card-head" onclick="toggleK(${e.id})"><div class="k-title"><span class="k-cat">${e.category}</span><span class="k-ttext">${e.title}</span></div><div class="k-btns" onclick="event.stopPropagation()"><button class="k-btn" onclick="toggleK(${e.id})">✏ Edit</button><button class="k-btn del" onclick="delEntry(${e.id})">🗑</button></div></div><div class="k-body" id="kb-${e.id}"><textarea id="kt-${e.id}">${e.content}</textarea><button class="k-save" onclick="saveEntry(${e.id})">💾 Save</button></div></div>`;
+    });
+  });
+  el.innerHTML=h;
+}
+function toggleK(id){document.getElementById('kb-'+id)?.classList.toggle('open');}
+function saveEntry(id){const e=KB.find(k=>k.id===id);if(!e)return;e.content=document.getElementById('kt-'+id).value;saveKB();alert('✓ Saved!');}
+function delEntry(id){if(!confirm('Delete this policy? Staff will no longer get answers about it.'))return;KB=KB.filter(k=>k.id!==id);saveKB();renderKB();buildNav();}
+
+function renderAddForm(){
+  const opts=[...new Set(KB.map(k=>k.category))].concat(['Other']).map(c=>`<option>${c}</option>`).join('');
+  document.getElementById('atab-add').innerHTML=`
+  <div class="info-box"><strong>➕ Add a New Policy</strong>Staff can ask about it immediately. Write in plain language — the bot matches by keyword.</div>
+  <div class="fg"><label class="fl">Category</label><select class="fsel" id="nc">${opts}</select></div>
+  <div class="fg"><label class="fl">Policy Title *</label><input type="text" class="fi" id="nt" placeholder="e.g. Overtime Policy, Dress Code, Study Leave"></div>
+  <div class="fg"><label class="fl">Policy Content *</label><textarea class="fta" id="ncont" placeholder="Write the full policy. Use **bold** for key terms and - for bullet points. Include specific numbers, steps, deadlines, and contact details." style="min-height:100px;"></textarea></div>
+  <button class="sbtn" onclick="addEntry()">➕ Add to Knowledge Base</button>`;
+}
+
+function addEntry(){
+  const cat=v('nc','select'),title=v('nt'),content=v('ncont');
+  if(!title||!content){alert('Please fill in title and content.');return;}
+  KB.push({id:Math.max(...KB.map(k=>k.id),0)+1,category:cat,title,content});
+  saveKB();v('nt');v('ncont');document.getElementById('nt').value='';document.getElementById('ncont').value='';
+  alert(`"${title}" added. Staff can now ask about it.`);
+  document.querySelectorAll('#adminOverlay .p-tab')[0].click();renderKB();buildNav();
+}
+
+function renderSettings(){
+  document.getElementById('atab-settings').innerHTML=`
+  <div class="gold-box"><strong>⚙ Settings</strong>Configure your PeopleDesk chatbot. All changes persist after page reload.</div>
+  <div class="fg"><label class="fl">Change HR PIN (currently: ${HR_PIN})</label><div style="display:flex;gap:8px;"><input type="password" class="fi" id="new-pin" placeholder="New 4-digit PIN" maxlength="4" style="max-width:180px;"><button class="sbtn" onclick="changePin()">Save PIN</button></div></div>
+  <div class="fg" style="margin-top:1rem;"><label class="fl">Chatbot Display Name</label><div style="display:flex;gap:8px;"><input type="text" class="fi" id="bot-name-in" value="${get('bot_name','PeopleDesk HR Assistant')}" style="max-width:280px;"><button class="sbtn" onclick="saveBotName()">Save</button></div></div>
+  <div class="fg" style="margin-top:.75rem;"><label class="fl">HR Contact Email</label><div style="display:flex;gap:8px;"><input type="text" class="fi" id="hr-email-in" value="${get('hr_email','hr@company.com')}" style="max-width:280px;"><button class="sbtn" onclick="saveHREml()">Save</button></div></div>
+  <div class="fg" style="margin-top:.75rem;"><label class="fl">Whistleblowing Hotline Number</label><div style="display:flex;gap:8px;"><input type="text" class="fi" id="hotline-in" value="${get('hotline','0800-XXX-XXXX')}" style="max-width:220px;"><button class="sbtn" onclick="saveHotline()">Save</button></div></div>
+  <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--cream3);">
+    <div style="font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem;">Danger Zone</div>
+    <button class="sbtn" style="background:#dc2626;" onclick="clearData()">🗑 Clear All Logs, Requests & Announcements</button>
+  </div>`;
+}
+
+function changePin(){const p=document.getElementById('new-pin').value.trim();if(!/^\d{4}$/.test(p)){alert('PIN must be exactly 4 digits.');return;}HR_PIN=p;store('hr_pin',p);alert('✓ PIN updated.');renderSettings();}
+function saveBotName(){const v2=document.getElementById('bot-name-in').value.trim();if(!v2)return;store('bot_name',v2);document.getElementById('bot-name-display').textContent=v2;alert('✓ Name updated.');}
+function saveHREml(){const v2=document.getElementById('hr-email-in').value.trim();if(!v2)return;store('hr_email',v2);alert('✓ HR email updated.');}
+function saveHotline(){const v2=document.getElementById('hotline-in').value.trim();if(!v2)return;store('hotline',v2);alert('✓ Hotline updated.');}
+function clearData(){if(!confirm('Clear all logs, requests, and announcements? Knowledge base and settings are kept.'))return;LOGS=[];REQUESTS=[];ANNS=[];saveLogs();saveReqs();saveAnns();alert('✓ Data cleared.');}
+
+function aTab(btn,id){
+  document.querySelectorAll('#adminOverlay .p-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['atab-kb','atab-add','atab-settings'].forEach(i=>document.getElementById(i).style.display=i===id?'block':'none');
+}
+
+// ── HOSTING ───────────────────────────────────────────
+function openHosting(){
+  document.getElementById('hostOverlay').classList.add('open');
+  document.getElementById('host-body').innerHTML=`
+  <div class="info-box"><strong>🌐 How sharing works</strong>Right now this is a file on your computer. To share it with staff via a link, you need to "host" it. Here are your options from fastest to most professional.</div>
+  <div class="host-opt"><div class="host-head"><span class="hbadge free">FREE</span><span class="hbadge easy">30 SECONDS</span><div class="host-title">Option 1 — Netlify Drop (Fastest)</div></div><div class="host-steps">No account needed. Drag and drop, get a link instantly.<ol><li>Go to <strong>netlify.com/drop</strong></li><li>Drag your <strong>hr-chatbot.html</strong> file into the browser</li><li>You get a link like <span class="host-url">abc123.netlify.app</span> instantly</li><li>Share it with staff via email, WhatsApp, or Teams</li><li>Create a free Netlify account to keep the link permanent</li></ol></div></div>
+  <div class="host-opt"><div class="host-head"><span class="hbadge free">FREE</span><span class="hbadge easy">RECOMMENDED</span><div class="host-title">Option 2 — GitHub Pages</div></div><div class="host-steps">Permanent, free link: <span class="host-url">yourcompany.github.io/hr-desk</span><ol><li>Go to <strong>github.com</strong> — create a free account</li><li>Click <strong>New Repository</strong> → name it <em>hr-desk</em> → set to Public</li><li>Upload your file renamed to <strong>index.html</strong></li><li>Go to Settings → Pages → Source: main branch → Save</li><li>Link is ready in ~2 minutes. Share company-wide.</li></ol></div></div>
+  <div class="host-opt"><div class="host-head"><span class="hbadge best">MOST SECURE</span><div class="host-title">Option 3 — Company IT / Intranet</div></div><div class="host-steps">Best for larger organisations with sensitive HR data.<ol><li>Send <strong>hr-chatbot.html</strong> to your IT department</li><li>Ask them to host it on the company intranet or internal server</li><li>Set a custom domain: <span class="host-url">hr.yourcompany.com</span></li><li>Only staff on the company network can access it — fully private</li></ol></div></div>
+  <div class="host-opt"><div class="host-head"><span class="hbadge easy">IF YOU USE IT ALREADY</span><div class="host-title">Option 4 — SharePoint or Google Sites</div></div><div class="host-steps"><ol><li>Open SharePoint or <strong>sites.google.com</strong></li><li>Create a page called "HR Assistant"</li><li>Use the Embed block to paste the chatbot HTML</li><li>Publish — staff access it through the company portal</li></ol></div></div>
+  <div class="gold-box"><strong>📌 Right now — quick sharing without hosting</strong>Share the .html file directly via email, WhatsApp, or Teams. Staff download it and open in their browser — works completely offline. Good for a small team while you set up proper hosting.</div>`;
+}
+
+// ── CHAT ENGINE ───────────────────────────────────────
+function buildNav(){
+  const cats=[...new Set(KB.map(k=>k.category))];
+  let h='<div class="nav-lbl">Topics</div>';
+  h+=`<button class="nav-item active" onclick="quickAsk('What can you help me with?')"><span class="nav-icon">✦</span>Overview</button>`;
+  cats.forEach(c=>{h+=`<button class="nav-item" onclick="askCat('${c}')"><span class="nav-icon">${ICONS[c]||'📌'}</span>${c}</button>`;});
+  document.getElementById('nav-sec').innerHTML=h;
+  document.getElementById('kb-label').textContent=`${KB.length} policies loaded`;
+}
+
+function findAnswer(q){
+  const ql=q.toLowerCase();
+  const hrEmail=get('hr_email','hr@company.com');
+  if(/what can you|help me|overview|topics|start|menu|hello|hi |good morning|good afternoon/.test(ql)){
+    return `Hello! I'm your PeopleDesk HR Assistant 👋\n\nI can instantly answer questions on:\n\n${[...new Set(KB.map(k=>k.category))].map(c=>`• **${c}**`).join('\n')}\n\nYou can also:\n• **Submit a leave request** — click "📝 Submit leave request" below\n• **Report an issue** — click "🛡 Report an issue" below (confidential)\n\nOr email HR at **${hrEmail}**. Everything here is **confidential**.`;
+  }
+  const stop=new Set(['how','what','when','where','who','do','i','can','is','the','a','an','my','me','for','to','and','or','in','of','about','does','are','will','would','please','tell','give','much','many','days','get']);
+  const words=ql.split(/\W+/).filter(w=>w.length>2&&!stop.has(w));
+  let best=null,bestScore=0;
+  KB.forEach(e=>{
+    const hay=(e.title+' '+e.category+' '+e.content).toLowerCase();
+    let s=0;words.forEach(w=>{if(hay.includes(w))s+=hay.split(w).length-1;});
+    if(ql.includes(e.category.toLowerCase()))s+=4;
+    if(s>bestScore){bestScore=s;best=e;}
+  });
+  if(best&&bestScore>=1)return best.content;
+  return `I don't have a specific policy entry for that yet. It may fall under:\n\n${[...new Set(KB.map(k=>k.category))].map(c=>`• ${c}`).join('\n')}\n\nOr contact HR directly at **${hrEmail}** for a personalised answer.`;
+}
+
+function askCat(cat){
+  const entries=KB.filter(k=>k.category===cat);
+  if(entries.length===1){quickAsk(entries[0].title);return;}
+  addBotMsg(`Here's everything under **${cat}**:\n\n${entries.map(e=>`• **${e.title}**`).join('\n')}\n\nJust type the topic you want to know more about.`);
+}
+
+// ── CHAT UI ───────────────────────────────────────────
+let sessId='sess_'+Date.now();
+let staffName='';
+let chatMsgs=[];
+let dividerAdded=false;
+
+function v(id,type){const el=document.getElementById(id);if(!el)return '';return el.value||'';}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px';document.getElementById('char-count').textContent=el.value.length?el.value.length+' chars':'';}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function getTime(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function removeWelcome(){const w=document.getElementById('welcome');if(w)w.remove();}
+
+function renderText(t){
+  return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/^#{1,4}\s(.+)$/gm,'<h4>$1</h4>').replace(/^- (.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,s=>`<ul>${s}</ul>`).replace(/^\d+\.\s(.+)$/gm,'<li>$1</li>').replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>').replace(/^(?!<)(.+)/gm,'<p>$1</p>').replace(/<p>\s*<\/p>/g,'');
+}
+
+function appendMsg(role,text){
+  removeWelcome();
+  const msgs=document.getElementById('messages');
+  if(!dividerAdded){const d=document.createElement('div');d.className='date-div';d.innerHTML=`<span>Today, ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span>`;msgs.appendChild(d);dividerAdded=true;}
+  const t=getTime();
+  chatMsgs.push({role,text,time:t});
+  logSession();
+  const row=document.createElement('div');row.className=`msg-row${role==='user'?' ur':''}`;
+  const ava=document.createElement('div');ava.className=`msg-ava ${role==='user'?'ua':'ba'}`;
+  ava.textContent=role==='user'?(staffName?staffName.slice(0,2).toUpperCase():'ME'):'🏛';
+  const body=document.createElement('div');body.className='msg-body';
+  const bub=document.createElement('div');bub.className=`bubble ${role==='user'?'ub':'bb'}`;
+  bub.innerHTML=renderText(text);
+  const tm=document.createElement('div');tm.className='msg-time';tm.textContent=t+(role==='user'&&staffName?' · '+staffName:'');
+  body.appendChild(bub);body.appendChild(tm);
+  if(role==='user'){row.appendChild(body);row.appendChild(ava);}else{row.appendChild(ava);row.appendChild(body);}
+  msgs.appendChild(row);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function addBotMsg(text){showTyping();setTimeout(()=>{removeTyping();appendMsg('bot',text);},520);}
+function showTyping(){const msgs=document.getElementById('messages');const row=document.createElement('div');row.id='typing-row';row.className='msg-row';row.innerHTML=`<div class="msg-ava ba">🏛</div><div class="msg-body"><div class="bubble bb"><div class="typing-bub"><div class="td"></div><div class="td"></div><div class="td"></div></div></div></div>`;msgs.appendChild(row);msgs.scrollTop=msgs.scrollHeight;}
+function removeTyping(){document.getElementById('typing-row')?.remove();}
+
+function sendMessage(){
+  const inp=document.getElementById('chat-input');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';inp.style.height='auto';document.getElementById('char-count').textContent='';
+  if(!staffName){const nf=document.getElementById('name-field');if(nf?.value.trim()){staffName=nf.value.trim();document.getElementById('name-prompt')?.remove();}}
+  appendMsg('user',txt);showTyping();
+  setTimeout(()=>{removeTyping();appendMsg('bot',findAnswer(txt));},520);
+}
+
+function quickAsk(text){
+  if(!staffName){const nf=document.getElementById('name-field');if(nf?.value.trim()){staffName=nf.value.trim();document.getElementById('name-prompt')?.remove();}}
+  document.getElementById('chat-input').value=text;sendMessage();
+}
+
+function submitName(){
+  const nf=document.getElementById('name-field');const nm=nf?.value.trim();if(!nm)return;
+  staffName=nm;document.getElementById('name-prompt')?.remove();
+  addBotMsg(`Welcome, **${staffName}**! 👋\n\nI can help with leave, payroll, benefits, policies, and more. You can also use the buttons below to **submit a leave request** or **report an issue** confidentially.\n\nWhat can I help you with today?`);
+}
+
+function downloadChat(){
+  if(!chatMsgs.length)return;
+  dl(chatMsgs.map(m=>`[${m.role.toUpperCase()}] ${m.time}\n${m.text}`).join('\n\n---\n\n'),'hr-chat.txt');
+}
+
+function dl(content,filename){
+  const blob=new Blob([content],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+}
+
+function resetChat(){chatMsgs=[];dividerAdded=false;staffName='';sessId='sess_'+Date.now();renderWelcome();}
+
+function renderWelcome(){
+  document.getElementById('messages').innerHTML=`
+  <div id="welcome" class="welcome">
+    <div class="w-badge">✦ People & Culture</div>
+    <h2>Your HR questions,<br><em>answered instantly.</em></h2>
+    <p>Ask me about leave, payroll, benefits, policies, performance, and more. Available 24/7. Everything is confidential.</p>
+    <div id="name-prompt" class="name-prompt">
+      <p>To help HR track common questions, please enter your name (optional).</p>
+      <div class="name-input-row">
+        <input type="text" id="name-field" class="name-input" placeholder="Your first name (e.g. Amaka)" onkeydown="if(event.key==='Enter')submitName()">
+        <button class="name-submit" onclick="submitName()">Start →</button>
+      </div>
+    </div>
+    <div class="sug-grid">
+      <div class="sug-card" onclick="quickAsk('How many days of annual leave am I entitled to?')"><span class="sug-icon">🗓</span><div class="sug-text">Annual leave</div><div class="sug-sub">Entitlement, carry-over, applying</div></div>
+      <div class="sug-card" onclick="quickAsk('How do I apply for sick leave?')"><span class="sug-icon">🏥</span><div class="sug-text">Sick leave</div><div class="sug-sub">Steps, rules, certificates</div></div>
+      <div class="sug-card" onclick="quickAsk('When is the payroll date?')"><span class="sug-icon">💰</span><div class="sug-text">Payroll & salary</div><div class="sug-sub">Dates, deductions, payslips</div></div>
+      <div class="sug-card" onclick="quickAsk('What health insurance does the company offer?')"><span class="sug-icon">🩺</span><div class="sug-text">Health insurance</div><div class="sug-sub">HMO, coverage, enrolment</div></div>
+      <div class="sug-card" onclick="quickAsk('What is the remote work policy?')"><span class="sug-icon">💻</span><div class="sug-text">Remote work</div><div class="sug-sub">Eligibility, days, expectations</div></div>
+      <div class="sug-card" onclick="openFormPanel('complaint')"><span class="sug-icon">🛡</span><div class="sug-text">Report an issue</div><div class="sug-sub">Confidential — goes straight to HR</div></div>
+      <div class="sug-card" onclick="quickAsk('How does the performance appraisal work?')"><span class="sug-icon">📊</span><div class="sug-text">Performance review</div><div class="sug-sub">Cycle, ratings, PIP process</div></div>
+      <div class="sug-card" onclick="openFormPanel('leave')"><span class="sug-icon">📝</span><div class="sug-text">Submit leave request</div><div class="sug-sub">Annual, sick, maternity & more</div></div>
+    </div>
+  </div>`;
+}
+
+// ── SEARCH ────────────────────────────────────────────
+let searchOpen=false;
+function toggleSearch(){
+  searchOpen=!searchOpen;
+  const w=document.getElementById('searchWrap');
+  w.classList.toggle('hidden',!searchOpen);
+  if(searchOpen)document.getElementById('chat-search').focus();
+  else{document.getElementById('chat-search').value='';searchChat('');}
+}
+function searchChat(q){
+  document.querySelectorAll('.msg-row').forEach(r=>{
+    r.style.opacity=!q||r.querySelector('.bubble')?.textContent.toLowerCase().includes(q.toLowerCase())?'1':'0.15';
+  });
+}
+
+// ── THEME ─────────────────────────────────────────────
+function toggleTheme(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme',dark?'light':'dark');
+  document.querySelector('.theme-btn').textContent=dark?'🌙':'☀️';
+  store('theme',dark?'light':'dark');
+}
+
+// ── MOBILE SIDEBAR ────────────────────────────────────
+function toggleMobileSB(){document.getElementById('sidebar').classList.toggle('mob-open');document.getElementById('mobOverlay').classList.toggle('open');}
+function closeMobileSB(){document.getElementById('sidebar').classList.remove('mob-open');document.getElementById('mobOverlay').classList.remove('open');}
+
+// ── TOUR ─────────────────────────────────────────────
+const TOUR=[
+  {icon:'🏛',title:'Welcome to PeopleDesk',body:'PeopleDesk is your company HR chatbot. It:<ul><li>Answers HR questions instantly — 24/7</li><li>Lets staff submit leave requests directly</li><li>Allows staff to report complaints confidentially</li><li>Gives HR a dashboard to see every conversation</li><li>Lets HR post announcements that appear as banners</li></ul>'},
+  {icon:'💬',title:'For Staff — Ask Anything',body:'Staff type questions like:<ul><li>"How do I apply for annual leave?"</li><li>"When is payday?"</li><li>"What is the remote work policy?"</li></ul>They get instant, consistent answers from company policy — no waiting for HR to reply.'},
+  {icon:'📝',title:'For Staff — Submit Requests',body:'Staff can <strong>submit leave requests</strong> and <strong>report issues or complaints</strong> directly through the chatbot. All submissions go straight to the HR Requests panel. No email chains.'},
+  {icon:'📊',title:'For HR — Dashboard & Logs',body:'Click <strong>HR Dashboard & Logs</strong> in the sidebar to see every staff conversation. Find what people are confused about, who is using it, and which topics come up most.<br><br>Protected by a 4-digit PIN. Default: <strong>1234</strong> — change it in Settings.'},
+  {icon:'⚙',title:'For HR — Edit Policies',body:'Click <strong>Edit Knowledge Base</strong> to update any policy, add new ones, or delete outdated entries. Changes take effect immediately — no page refresh needed.'},
+  {icon:'📣',title:'For HR — Announcements',body:'Click <strong>Post Announcement</strong> to send messages that appear as a purple banner at the top of the chatbot for all staff — policy updates, public holiday notices, payroll alerts, and more.'},
+  {icon:'🌐',title:'How to Share It',body:'Click <strong>How to Share with Staff</strong> for step-by-step hosting instructions. Fastest option: go to <strong>netlify.com/drop</strong>, drag the file in, and you have a shareable link in 30 seconds.'}
+];
+let tourStep=0;
+function openTour(){tourStep=0;renderTour();document.getElementById('tourOverlay').classList.add('open');}
+function closeTour(){document.getElementById('tourOverlay').classList.remove('open');}
+function renderTour(){
+  const s=TOUR[tourStep];
+  const dots=TOUR.map((_,i)=>`<div class="tour-dot${i===tourStep?' active':''}"></div>`).join('');
+  document.getElementById('tour-card').innerHTML=`
+  <div class="tour-icon">${s.icon}</div>
+  <div class="tour-title">${s.title}</div>
+  <div class="tour-body">${s.body}</div>
+  <div class="tour-progress">${dots}</div>
+  <div class="tour-btns">
+    <button class="tbtn skip" onclick="closeTour()">Close</button>
+    <span class="tour-step-counter">${tourStep+1} of ${TOUR.length}</span>
+    <button class="tbtn pri" onclick="${tourStep<TOUR.length-1?'tourNext()':'closeTour()'}">
+      ${tourStep<TOUR.length-1?'Next →':'✓ Got it'}
+    </button>
+  </div>`;
+}
+function tourNext(){tourStep++;renderTour();}
+
+// ── INIT ──────────────────────────────────────────────
+buildNav();
+renderWelcome();
+checkAnnBanner();
+document.getElementById('bot-name-display').textContent=get('bot_name','PeopleDesk HR Assistant');
+if(get('theme','light')==='dark'){document.documentElement.setAttribute('data-theme','dark');document.querySelector('.theme-btn').textContent='☀️';}
+if(!get('toured',false)){setTimeout(()=>openTour(),800);store('toured',true);}
+</script>
+</body>
+</html>
